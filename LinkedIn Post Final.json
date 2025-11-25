@@ -1,0 +1,180 @@
+{
+  "name": "LinkedIn Post Final",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.postTopic }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "=Rewrite the following message in a professional, conversational, and motivating tone. \nKeep it clear and natural, like writing to a smart friend. \nAvoid buzzwords and avoid sounding like a press release.\n\nTag the person using this format:\n@Sandip Kalola\n\nAdd:\n• appreciation\n• key learning about AI\n• why AI is important for daily work\n• short motivation to take action\n• static tags: #AI #AIAutomation #BusinessAI #FutureOfWork #AIProductivity #AIForBusiness #DigitalTransformation #WorkSmart\n\n\n\nKeep posts under {{ $('Script').first().json.maxPostLength }} characters. Use appropriate formatting with line breaks and emojis where suitable. Focus on providing value and encouraging engagement.\n\nDo NOT add emojis.\n\nMessage:\n{{ $('Script').first().json.postTopic }}\n\nOutput format:\n• Post text with tag\n• Line break\n• Hashtags section at the bottom\n"
+        }
+      },
+      "id": "10c38884-28c0-496f-bb7f-b63a76eaeb7d",
+      "name": "Generate LinkedIn Post",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        5840,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Id66vwKm00nrB98i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "auto-generate-content",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d0b41627-fc6a-41fe-8733-3039c8065f6f",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5392,
+        208
+      ],
+      "webhookId": "4c0bd738-4459-4e34-a20a-3936cb667cd8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "maxPostLength",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "id-3",
+              "name": "postTopic",
+              "value": "Thank you Mr. Sandip for an amazing session on 'Living and Working With AI'. Your insights helped us understand how to use AI in smarter and more meaningful ways.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7bc2d29f-77ba-42a9-a55f-f1553db7cd59",
+      "name": "Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5616,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "id": "42e26aa0-e88b-4c61-b4d7-98c5ec95c9cd",
+      "name": "Redirect to LinkedIn",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        6416,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const generatedPost = $('Generate LinkedIn Post').first().json.content.parts[0].text; const html = `<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Your LinkedIn Post is Ready</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.container{background:white;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);max-width:600px;width:100%;padding:40px}h1{color:#333;margin-bottom:10px;font-size:24px}p{color:#666;margin-bottom:30px;line-height:1.6}textarea{width:100%;min-height:200px;padding:15px;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;font-size:14px;line-height:1.6;resize:vertical;margin-bottom:20px;transition:border-color 0.3s}textarea:focus{outline:none;border-color:#667eea}button{background:#0077b5;color:white;border:none;padding:16px 32px;border-radius:8px;font-size:18px;font-weight:600;cursor:pointer;width:100%;transition:all 0.3s;box-shadow:0 4px 12px rgba(0,119,181,0.3)}button:hover{background:#005885;transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,119,181,0.4)}button:active{transform:translateY(0)}.success{display:none;background:#10b981;color:white;padding:12px;border-radius:8px;margin-top:15px;text-align:center;font-weight:500;animation:slideIn 0.3s ease-out}@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}</style></head><body><div class=\"container\"><h1>🎉 Your LinkedIn Post is Ready!</h1><p>Review your generated post below. Click the button to copy it and open LinkedIn.</p><textarea id=\"postContent\" readonly>${generatedPost.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea><button onclick=\"copyAndOpen()\">Copy & Open LinkedIn</button><div class=\"success\" id=\"successMsg\">✓ Copied! Opening LinkedIn...</div></div><script>function copyAndOpen(){const textarea=document.getElementById('postContent');const successMsg=document.getElementById('successMsg');textarea.select();textarea.setSelectionRange(0,99999);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(textarea.value).then(()=>{successMsg.style.display='block';setTimeout(()=>{window.open('https://www.linkedin.com/feed/','_blank')},500)}).catch(()=>{fallbackCopyAndOpen(textarea)})}else{fallbackCopyAndOpen(textarea)}}function fallbackCopyAndOpen(textarea){try{document.execCommand('copy');const successMsg=document.getElementById('successMsg');successMsg.style.display='block';setTimeout(()=>{window.open('https://www.linkedin.com/feed/','_blank')},500)}catch(err){alert('Copy failed. Opening LinkedIn anyway...');window.open('https://www.linkedin.com/feed/','_blank')}}</script></body></html>`; return [{json:{html}}];"
+      },
+      "id": "84a5d9b1-55de-43c7-aaa5-5281c6466f2c",
+      "name": "Build HTML Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6192,
+        208
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script": {
+      "main": [
+        [
+          {
+            "node": "Generate LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Build HTML Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML Page": {
+      "main": [
+        [
+          {
+            "node": "Redirect to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5894accd-980d-4de8-b1a7-cb5ad48b3c97",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9cecc77363c951b5a032fd9560d48e2045a3b1e63487f3b9bcdd3a2bc65876e"
+  },
+  "id": "Onq8I9q93lTTNC49",
+  "tags": []
+}
